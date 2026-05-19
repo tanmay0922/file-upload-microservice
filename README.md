@@ -1,224 +1,57 @@
-# **File Upload & Metadata Processing Microservice**
+# File Upload Microservice
 
-This is a Node.js backend microservice designed to handle secure file uploads, store associated metadata in a PostgreSQL database, process those files asynchronously using BullMQ, and provide access control to ensure users can only access their own uploaded files. It uses JWT for authentication, Multer for file handling, and BullMQ for background job processing.
+A production-grade Node.js microservice for secure file uploads with async processing, JWT authentication, and PostgreSQL metadata storage.
 
----
+## Features
 
-## **Table of Contents**
+- **JWT Authentication** — all endpoints protected with token-based auth
+- **Async Processing** — upload jobs queued and processed via BullMQ (Redis-backed)
+- **Metadata Storage** — file records persisted in PostgreSQL with full query support
+- **Secure Uploads** — file type validation, size limits, and sanitized storage paths
 
-* [Installation](#installation)
-* [Environment Variables](#environment-variables)
-* [API Endpoints](#api-endpoints)
+## Tech Stack
 
-  * [Authentication](#authentication)
-  * [File Upload](#file-upload)
-  * [File Status](#file-status)
-* [Running the Application](#running-the-application)
-* [Testing the API](#testing-the-api)
-* [Optional Enhancements](#optional-enhancements)
-* [License](#license)
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js |
+| Queue | BullMQ + Redis |
+| Database | PostgreSQL |
+| Auth | JWT |
+| Language | JavaScript |
 
----
-
-## **Installation**
-
-### 1. Clone the repository:
+## Getting Started
 
 ```bash
-git clone https://github.com/yourusername/file-upload-service.git
-cd file-upload-service
-```
+# Clone the repo
+git clone https://github.com/tanmay0922/file-upload-microservice.git
+cd file-upload-microservice
 
-### 2. Install dependencies:
-
-```bash
+# Install dependencies
 npm install
+
+# Configure environment
+cp .env.example .env
+# Add your DB and Redis credentials
+
+# Run
+npm start
 ```
 
-This will install all the necessary packages including:
+## API Endpoints
 
-* **Express.js** for the backend framework.
-* **jsonwebtoken** for JWT-based authentication.
-* **bcryptjs** for password hashing.
-* **Multer** for file upload handling.
-* **Sequelize** for interacting with the PostgreSQL database.
-* **BullMQ** for background job processing with Redis.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/login` | Get JWT token |
+| POST | `/upload` | Upload a file (authenticated) |
+| GET | `/files` | List all uploaded files |
+| GET | `/files/:id` | Get file metadata by ID |
 
----
+## Architecture
 
-## **Environment Variables**
-
-Create a `.env` file in the root of the project and add the following environment variables:
-
-```env
-PORT=3000
-JWT_SECRET=your_jwt_secret_key
-DATABASE_URL=postgres://username:password@localhost:5432/database_name
-REDIS_HOST=localhost
-REDIS_PORT=6379
+```
+Client → Auth Middleware (JWT) → Upload Handler → BullMQ Queue → Worker → PostgreSQL
 ```
 
-* **`PORT`**: Port on which the application will run (default: 3000).
-* **`JWT_SECRET`**: Secret key used for signing JWT tokens.
-* **`DATABASE_URL`**: PostgreSQL connection string.
-* **`REDIS_HOST` and `REDIS_PORT`**: Redis server host and port for BullMQ.
+## Author
 
----
-
-## **API Endpoints**
-
-### **Authentication**
-
-* **POST /auth/login**
-
-  * **Description**: Logs in a user and returns a JWT token.
-  * **Request Body**:
-
-    ```json
-    {
-      "email": "user@example.com",
-      "password": "password123"
-    }
-    ```
-  * **Response**:
-
-    ```json
-    {
-      "token": "your_jwt_token"
-    }
-    ```
-
-* **POST /auth/register** (Optional)
-
-  * **Description**: Registers a new user and returns a JWT token.
-  * **Request Body**:
-
-    ```json
-    {
-      "email": "newuser@example.com",
-      "password": "password123"
-    }
-    ```
-  * **Response**:
-
-    ```json
-    {
-      "token": "your_jwt_token"
-    }
-    ```
-
-### **File Upload**
-
-* **POST /files/upload**
-
-  * **Description**: Uploads a file and its associated metadata (title, description) and returns the file ID and upload status.
-  * **Headers**:
-
-    * `Authorization: Bearer <jwt_token>`
-  * **Request Body** (form-data):
-
-    * `file`: File to upload.
-    * `title`: File title (optional).
-    * `description`: File description (optional).
-  * **Response**:
-
-    ```json
-    {
-      "fileId": 1,
-      "status": "uploaded",
-      "message": "File uploaded successfully."
-    }
-    ```
-
-### **File Status**
-
-* **GET /files/\:id**
-
-  * **Description**: Retrieves the status of the file uploaded by the authenticated user.
-  * **Headers**:
-
-    * `Authorization: Bearer <jwt_token>`
-  * **Response**:
-
-    ```json
-    {
-      "fileId": 1,
-      "original_filename": "test-file.txt",
-      "title": "Test File",
-      "description": "This is a test file.",
-      "status": "processed",
-      "extracted_data": "sha256_hash_of_the_file",
-      "uploaded_at": "2023-05-19T10:00:00Z"
-    }
-    ```
-
----
-
-## **Running the Application**
-
-### 1. Start PostgreSQL and Redis (if using Docker):
-
-If you're using **Docker**, you can run the following command to start PostgreSQL and Redis containers:
-
-```bash
-docker-compose up -d
-```
-
-### 2. Run the application:
-
-Start the Node.js server using:
-
-```bash
-node server.js
-```
-
-The application will run on `http://localhost:3000` by default.
-
-### 3. Database Synchronization:
-
-The app will automatically sync the database tables using Sequelize when it starts. If you want to run migrations manually, use Sequelize migrations (recommended for production).
-
----
-
-## **Testing the API**
-
-### **1. Test Login Endpoint**
-
-* Use **Postman** or **cURL** to test the `/auth/login` endpoint by providing the user's email and password.
-* You should receive a JWT token in response.
-
-### **2. Test File Upload Endpoint**
-
-* Use **Postman** or **cURL** to test the `/files/upload` endpoint with the JWT token in the `Authorization` header and the file in the `form-data`.
-* The response will include the file ID and upload status.
-
-### **3. Test File Status Endpoint**
-
-* Use **Postman** or **cURL** to test the `/files/:id` endpoint by passing the file ID in the URL and including the JWT token in the `Authorization` header.
-
----
-
-## **Optional Enhancements**
-
-* **Pagination for File Listings**: Add pagination to the `/files` endpoint to list multiple files with a `page` query parameter.
-* **Job Retries**: Use BullMQ's retry mechanism to automatically retry failed jobs for processing files.
-* **Rate Limiting**: Implement upload rate limiting using **express-rate-limit** to prevent abuse.
-* **Docker Setup**: Use the provided `docker-compose.yml` file to run PostgreSQL and Redis in Docker containers for local development.
-* **Swagger/OpenAPI Documentation**: Add API documentation using **swagger-jsdoc** and **swagger-ui-express**.
-
----
-
-## **License**
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-### **Key Changes Based on Code:**
-
-* **File Upload (`POST /files/upload`)**: Clarified the implementation where metadata and file are uploaded, and job processing is triggered.
-* **JWT Authentication (`POST /auth/login`)**: Reinforced the usage of JWT tokens for secure routes.
-* **Job Queue Processing**: Mentioned **BullMQ** handling asynchronous job processing for files.
-* **Environment Variables**: Specified `JWT_SECRET`, `DATABASE_URL`, and Redis settings.
-
-
+**Tanmay Upadhyay** — [GitHub](https://github.com/tanmay0922) · [LinkedIn](https://www.linkedin.com/in/tanmay-upadhyay-0b884b203/) · [Portfolio](https://tanmay0922.github.io)
