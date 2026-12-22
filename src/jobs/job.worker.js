@@ -1,14 +1,16 @@
 // src/jobs/job.worker.js
 const { Worker } = require('bullmq');
-const { File } = require('../../files/file.model');
+const { File } = require('../files/files.model');
 const { extractData } = require('../utils/fileProcessor');
-const { redisClient } = require('../config/redis.config');
+const { connection } = require('../config/redis.config');
 
 const worker = new Worker(
   'file-processing',
   async job => {
-    const file = await File.findByPk(job.id);
+    const file = await File.findByPk(job.data.fileId);
     if (!file) throw new Error('File not found');
+
+    await file.update({ status: 'processing' });
 
     // Simulate file processing (e.g., checksum calculation)
     const result = await extractData(file.storage_path);
@@ -23,8 +25,8 @@ const worker = new Worker(
     return result;
   },
   {
-    redis: { client: redisClient },
-    limiter: { groupKey: 'file-processing', max: 10, duration: 1000 },
+    connection,
+    limiter: { max: 10, duration: 1000 },
   }
 );
 

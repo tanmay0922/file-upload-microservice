@@ -32,11 +32,14 @@ sequelize.sync().then(() => {
   console.log('Database synced');
 });
 
-// Start the server
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+// Start the server (only when run directly, so tests can import the app)
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
 
-// Start the background job worker
-// This will ensure that jobs are picked up and processed
-jobWorker;
+// Requiring the worker above starts it, so uploaded files get processed in the background.
+void jobWorker;
+
+module.exports = app;

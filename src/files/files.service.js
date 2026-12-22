@@ -1,5 +1,5 @@
 // src/files/files.service.js
-const { File } = require('./file.model');
+const { File } = require('./files.model');
 const { Sequelize } = require('sequelize');
 
 class FileService {

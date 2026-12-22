@@ -12,6 +12,8 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+}, {
+  tableName: 'users', // files.user_id references this table by name
 });
 
 module.exports = User;

@@ -1,10 +1,8 @@
 // src/files/files.controller.js
 const multer = require('multer');
-const path = require('path');
-const { File } = require('./file.model');
-const { Queue } = require('bullmq');
-const { redisClient } = require('../config/redis.config');
-const { enqueueFileProcessingJob } = require('../auth/jobs/job.worker');
+const { File } = require('./files.model');
+const FileService = require('./files.service');
+const { enqueueFileProcessingJob } = require('../jobs/file.queue');
 
 // Set up Multer for file upload
 const upload = multer({
@@ -18,11 +16,6 @@ const upload = multer({
       return cb(new Error('Invalid file type. Only JPEG, PNG, PDF, and TXT files are allowed.'));
     }
   },
-});
-
-// Set up the BullMQ queue for file processing
-const queue = new Queue('file-processing', {
-  redis: { client: redisClient },
 });
 
 // File upload controller
@@ -87,5 +80,24 @@ exports.getFileStatus = async (req, res) => {
   } catch (err) {
     console.error('Error fetching file status:', err);
     res.status(500).send('Error fetching file status.');
+  }
+};
+
+// List the signed-in user's files (GET /files?limit=10&offset=0)
+exports.listFiles = async (req, res) => {
+  const limit = Math.min(Number(req.query.limit) || 10, 100);
+  const offset = Number(req.query.offset) || 0;
+  try {
+    const files = await FileService.getAllFilesByUser(req.userId, { limit, offset });
+    res.json(files.map((f) => ({
+      fileId: f.id,
+      original_filename: f.original_filename,
+      title: f.title,
+      status: f.status,
+      uploaded_at: f.uploaded_at,
+    })));
+  } catch (err) {
+    console.error('Error listing files:', err);
+    res.status(500).send('Error listing files.');
   }
 };
