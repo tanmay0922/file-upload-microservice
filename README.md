@@ -41,10 +41,11 @@ npm start
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/login` | Get JWT token |
-| POST | `/upload` | Upload a file (authenticated) |
-| GET | `/files` | List all uploaded files |
-| GET | `/files/:id` | Get file metadata by ID |
+| POST | `/auth/register` | Create an account (`email`, `password`), returns a JWT |
+| POST | `/auth/login` | Get a JWT |
+| POST | `/files/upload` | Upload a file (`multipart/form-data`, field `file`; authenticated) |
+| GET | `/files` | List your uploaded files (`?limit=&offset=`; authenticated) |
+| GET | `/files/:id` | Get file metadata, status and extracted data (authenticated) |
 
 ## Architecture
 

@@ -1,4 +1,4 @@
-// src/files/file.model.js
+// src/files/files.model.js
 const { Sequelize, DataTypes } = require('sequelize');
 const sequelize = require('../config/db.config');
 
@@ -6,7 +6,7 @@ const File = sequelize.define('File', {
   user_id: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'users', // Ensure the 'users' table exists
+      model: 'users', // the table defined in user.model.js
       key: 'id',
     },
     allowNull: false,
@@ -40,12 +40,11 @@ const File = sequelize.define('File', {
     allowNull: true,
   },
   uploaded_at: {
-    type: DataTypes.TIMESTAMP,
+    type: DataTypes.DATE,
     defaultValue: Sequelize.NOW,
   },
+}, {
+  tableName: 'files',
 });
-
-// Ensure the table is created if it doesn't already exist
-File.sync();
 
 module.exports = { File };

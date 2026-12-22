@@ -1,9 +1,12 @@
 // src/files/files.routes.js
 const express = require('express');
-const { uploadFile, getFileStatus } = require('./files.controller');
+const { uploadFile, getFileStatus, listFiles } = require('./files.controller');
 const authenticate = require('../middlewares/auth.middleware');
 
 const router = express.Router();
+
+// List the signed-in user's files
+router.get('/', authenticate, listFiles);
 
 // Route for file upload
 router.post('/upload', authenticate, uploadFile);

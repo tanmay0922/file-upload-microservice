@@ -1,7 +1,7 @@
 // src/auth/auth.service.js
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs'); // For password hashing
-const { User } = require('../files/user.model'); // Assuming user model is in the 'files' folder
+const User = require('../files/user.model');
 
 class AuthService {
   // Validate user credentials and issue JWT token
